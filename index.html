@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สร้าง QR Code ใส่โลโก้</title>
+    <script src="https://cdn.jsdelivr.net/npm/easyqrcodejs@4.5.0/dist/easy.qrcode.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h2 { color: #333; margin-bottom: 20px; }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        
+        .file-upload {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        button:hover { background-color: #0056b3; }
+
+        #qrcode-container {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        /* ซ่อนข้อความเครดิตของไลบรารี (ถ้ามี) */
+        .easyqrcodejs-logo { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>📱 สร้าง QR Code + โลโก้</h2>
+        
+        <label for="urlInput">ลิงก์เว็บไซต์ (URL):</label>
+        <input type="text" id="urlInput" placeholder="เช่น https://www.google.com" value="https://www.google.com">
+
+        <div class="file-upload">
+            <label for="logoInput">อัปโหลดโลโก้ (ถ้ามี):</label>
+            <input type="file" id="logoInput" accept="image/*">
+        </div>
+
+        <button onclick="generateQR()">สร้าง QR Code</button>
+
+        <div id="qrcode-container"></div>
+        
+        <p style="margin-top: 10px; font-size: 0.9rem; color: #666;">
+            คลิกขวาที่รูปเพื่อบันทึก
+        </p>
+    </div>
+
+    <script>
+        // ตัวแปรเก็บ Object QR Code
+        let qrcodeObj = null;
+
+        function generateQR() {
+            // 1. รับค่าจาก Input
+            const url = document.getElementById('urlInput').value;
+            const logoFile = document.getElementById('logoInput').files[0];
+            const container = document.getElementById('qrcode-container');
+
+            if (!url) {
+                alert("กรุณาใส่ลิงก์ก่อนครับ");
+                return;
+            }
+
+            // เคลียร์ QR Code เก่าออกก่อน (ถ้ามี)
+            container.innerHTML = '';
+
+            // 2. ตั้งค่าพื้นฐาน (Config)
+            let options = {
+                text: url,
+                width: 256,
+                height: 256,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H, // สำคัญ! ระดับ H เพื่อรองรับการถูกบังด้วยโลโก้
+                
+                // การตั้งค่าโลโก้
+                logo: "", // เดี๋ยวเราจะใส่ path ของรูปที่นี่
+                logoWidth: 60, // กำหนดความกว้างโลโก้
+                logoHeight: 60,
+                logoBackgroundColor: '#ffffff', // พื้นหลังขาวรองโลโก้เพื่อให้เด่นขึ้น
+                logoBackgroundTransparent: false
+            };
+
+            // 3. ตรวจสอบว่ามีการอัปโหลดรูปไหม
+            if (logoFile) {
+                // ใช้ FileReader แปลงไฟล์รูปเป็น Base64 string
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    options.logo = e.target.result; // ใส่รูปที่แปลงแล้วเข้าไปใน options
+                    // สร้าง QR Code
+                    new QRCode(container, options);
+                };
+                reader.readAsDataURL(logoFile);
+            } else {
+                // ถ้าไม่มีโลโก้ ก็สร้างเลย
+                new QRCode(container, options);
+            }
+        }
+    </script>
+</body>
+</html>
